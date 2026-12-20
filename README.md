@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">PlayLoader</h1>
-<p align="center">Install SideStore through a Swift Playgrounds app with NO computer!</p>
+<p align="center">Sideloading through a Swift Playgrounds app!</p>
 
 <div align="center">
   <a href="https://github.com/PlayLoader/PlayLoader/releases/latest">
@@ -20,13 +20,16 @@
   </a>
   <br>
   <a href="https://www.apple.com/ipados/">
-    <img src="https://img.shields.io/badge/iPadOS-27%2B-black?style=for-the-badge&logo=apple"/>
+    <img src="https://img.shields.io/badge/iPadOS-17.4%2B-black?style=for-the-badge&logo=apple"/>
   </a>
   <a href="https://github.com/PlayLoader/PlayLoader/stargazers">
     <img src="https://img.shields.io/github/stars/PlayLoader/PlayLoader?style=for-the-badge"/>
   </a>
   <a href="https://discord.gg/aw22kGBmmC">
     <img src="https://img.shields.io/discord/1580066012450000948?style=for-the-badge&logo=discord&color=5865F2"/>
+  </a>
+  <a href="https://playloader.app">
+    <img src="https://img.shields.io/badge/website-.app-30b0c7?style=for-the-badge"/>
   </a>
 </div>
 
@@ -35,16 +38,15 @@
 </p>
 
 
-
-
 ## What is this?
 
-PlayLoader is a Swift Playgrounds app that lets you install [SideStore](https://sidestore.io) on your iPhone or iPad. It takes advantage of Swift Playgrounds' ability to run code on-device to handle the installation process without needing a Mac or PC.
+PlayLoader is a fully on device sideloader that can install any .ipa file or directly install [SideStore](https://sidestore.io) on your iPad or on another iPhone or iPad. It takes advantage of Swift Playgrounds' ability to run code on-device to handle the installation process without needing a Mac or PC.
 
 ## Requirements
 
-- iPad running iPadOS 27 or later (iPhone is unsupported until we come up with an iPhone install method) (you can use the app on older iOS versions however you won't be able to generate a pairing file)
-- Swift Playgrounds 
+- An iPad with Swift Playgrounds
+- To install on the same iPad: iPadOS 27 or later (older versions need a pairing file made on a computer)
+- To install on another iPhone or iPad: iPadOS 17.4 or later on this iPad and iOS 27 or later on the other device
 
 ## How did we do this?
 
@@ -65,15 +67,14 @@ Swift Playgrounds can build and run real apps right on an iPad, but only from Sw
 2. [Download WireGuard](https://apps.apple.com/us/app/wireguard/id1441195209) and the [SideStore .conf file](https://github.com/SideStore/SideStore/releases/download/0.1.1/SideStore.conf) (required for sign in and SideStore installation)
 3. Import the .conf file into WireGuard and start the VPN
 4. Open the app in Swift Playgrounds
-5. Run the app to install SideStore
+5. Run the app to install your app
 6. Follow the on-screen instructions
-
-**Once installed, you will be able to use full SideStore whenever!**
 
 ## Credits
 
 - [SideStore](https://sidestore.io) the app store this project installs
 - [Swift Playgrounds](https://www.apple.com/swift/playgrounds/)  Apple's Swift compiler the app runs in
+- [stossy11](https://github.com/stossy11) StosSign
 
 ## Star History
 

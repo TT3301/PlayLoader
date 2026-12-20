@@ -14,16 +14,23 @@ enum InstallSource: Equatable {
     }
 }
 
+struct InstalledApp: Equatable {
+    let name: String
+    let destination: InstallationDestination
+    let isSideStore: Bool
+}
+
 @MainActor
 final class InstallController: ObservableObject {
     enum Phase: Equatable {
         case idle
         case running(InstallSource, InstallProgress)
-        case done(String)
+        case done(InstalledApp)
         case failed(String)
     }
 
     @Published private(set) var phase: Phase = .idle
+    @Published private(set) var certificateLimit = false
     @Published private(set) var builds: [NightlySource: NightlyBuild] = [:]
 
     private var task: Task<Void, Never>?
@@ -40,9 +47,10 @@ final class InstallController: ObservableObject {
         }
     }
 
-    func install(_ source: InstallSource, account: AccountController) {
+    func install(_ source: InstallSource, to destination: InstallationDestination, account: AccountController) {
         guard !isRunning else { return }
-        Log.add("install started: \(Self.describe(source))", .install)
+        Log.add("install started: \(Self.describe(source)), target \(destination)", .install)
+        certificateLimit = false
         phase = .running(source, InstallProgress(step: .download, fraction: 0))
         KeepAlive.shared.start()
         task = Task {
@@ -71,11 +79,11 @@ final class InstallController: ObservableObject {
                     downloaded = copy
                 }
                 try Task.checkCancellation()
-                let provisioner = try await account.provisioner()
+                let provisioner = try await account.provisioner(for: destination)
                 Log.add(provisioner == nil ? "no signing account, app must already be signed" : "signing account ready", .install)
                 var lastStep: InstallStep?
                 var lastDetail: String?
-                try await AppInstaller.install(ipa: ipa, provisioner: provisioner) { progress in
+                let isSideStore = try await AppInstaller.install(ipa: ipa, to: destination, provisioner: provisioner) { progress in
                     if progress.step != lastStep || (progress.detail != nil && progress.detail != lastDetail) {
                         Log.add("step \(progress.step)\(progress.detail.map { ": \($0)" } ?? "")", .install)
                         lastStep = progress.step
@@ -85,7 +93,8 @@ final class InstallController: ObservableObject {
                     self.phase = .running(current, progress)
                 }
                 Log.add("install finished: \(source.title)", .install)
-                phase = .done(source.title)
+                if provisioner != nil { account.manager.reset() }
+                phase = .done(InstalledApp(name: source.title, destination: destination, isSideStore: isSideStore))
             } catch is CancellationError {
                 Log.add("install cancelled", .install)
                 phase = .idle
@@ -95,9 +104,11 @@ final class InstallController: ObservableObject {
             } catch AccountError.sessionExpired {
                 Log.add("install stopped, sign-in expired", .install)
                 account.sessionExpired()
-                phase = .failed("Your Apple ID sign-in has expired. Go back to step 4 and sign in again.")
+                phase = .failed("Your Apple ID sign-in has expired. Go back and sign in again.")
             } catch {
                 Log.add("install failed: \(Log.describe(error))", .install)
+                if case ProvisioningError.certificateLimit = error { certificateLimit = true }
+                account.manager.reset()
                 phase = .failed(Self.describe(error))
             }
         }
@@ -109,6 +120,7 @@ final class InstallController: ObservableObject {
     }
 
     func reset() {
+        certificateLimit = false
         phase = .idle
     }
 
